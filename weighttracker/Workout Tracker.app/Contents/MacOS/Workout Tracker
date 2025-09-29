@@ -1,0 +1,36 @@
+#!/bin/bash
+
+# Get the directory where this script is located
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
+APP_DIR="$(dirname "$(dirname "$(dirname "$SCRIPT_DIR")")")"
+
+# Change to the app directory
+cd "$APP_DIR"
+
+# Check if Flask is installed
+if ! command -v python3 &> /dev/null; then
+    osascript -e 'display dialog "Python 3 is not installed. Please install Python 3 first." buttons {"OK"} default button "OK"'
+    exit 1
+fi
+
+# Check if Flask is installed
+if ! python3 -c "import flask" 2>/dev/null; then
+    osascript -e 'display dialog "Flask is not installed. Installing dependencies..." buttons {"OK"} default button "OK"'
+    pip3 install -r requirements.txt
+fi
+
+# Start the Flask app in background
+python3 app.py > /dev/null 2>&1 &
+FLASK_PID=$!
+
+# Wait for Flask to start
+sleep 3
+
+# Check if Flask is running
+if ps -p $FLASK_PID > /dev/null; then
+    # Open the browser
+    open http://localhost:5001
+    echo "Workout Tracker started! Opening browser..."
+else
+    osascript -e 'display dialog "Failed to start Workout Tracker. Please check the terminal for errors." buttons {"OK"} default button "OK"'
+fi
